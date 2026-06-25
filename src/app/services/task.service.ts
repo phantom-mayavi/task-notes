@@ -1,10 +1,11 @@
 import { Injectable } from '@angular/core';
+import { filterPendingTasks, isValidTaskTitle } from '../utils/task.utils';
 
 export type Task = {
   id: number;
   title: string;
   done: boolean;
-}
+};
 
 @Injectable({
   providedIn: 'root',
@@ -13,7 +14,7 @@ export class TaskService {
   tasks: Task[] = [
     { id: 1, title: 'Learn Angular Basics', done: false },
     { id: 2, title: 'Build Task Manager', done: false },
-    { id: 3, title: 'Prepare for project work', done: false }
+    { id: 3, title: 'Prepare for project work', done: false },
   ];
 
   getTasks(): Task[] {
@@ -25,29 +26,30 @@ export class TaskService {
   }
 
   addTask(title: string): void {
-    if (!title) {
+    if (!isValidTaskTitle(title)) {
       return;
     }
 
     this.tasks.push({
       id: Date.now(),
       title,
-      done: false
+      done: false,
     });
-
   }
 
   deleteTask(taskId: number): void {
-    this.tasks = this.tasks.filter(task => task.id !== taskId);
+    this.tasks = this.tasks.filter((task) => task.id !== taskId);
+  }
 
+  get totalCount(): number {
+    return this.tasks.length;
   }
 
   get pendingCount(): number {
-    return this.tasks.filter(task => !task.done).length;
+    return filterPendingTasks(this.tasks).length;
   }
 
   clearCompleted(): void {
-    this.tasks = this.tasks.filter(task => !task.done);
+    this.tasks = filterPendingTasks(this.tasks);
   }
-  
 }
