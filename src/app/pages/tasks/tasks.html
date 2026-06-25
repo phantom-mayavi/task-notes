@@ -1,40 +1,29 @@
 <h2>Task Manager</h2>
 
-<p>Total Tasks: {{ tasks.length }}</p>
+<p>Total Tasks: {{ totalCount }}</p>
 <p>Pending Tasks: {{ pendingCount }}</p>
 
 <div>
-    <input type="text" 
-        #taskInput
-        [(ngModel)]="newTaskTitle" 
-        (keyup.enter)="addTask()"
-        placeholder="Enter a new task" />
-    <button 
-        (click)="addTask()"
-        [disabled]="!newTaskTitle.trim()"
-    >
-        Add Task
-    </button>
+  <input
+    type="text"
+    #taskInput
+    [(ngModel)]="newTaskTitle"
+    (keyup.enter)="addTask()"
+    placeholder="Enter a new task"
+  />
+  <button (click)="addTask()" [disabled]="!isValidTitle">Add Task</button>
 </div>
-<p *ngIf="tasks.length === 0">No tasks yet.</p>
+<p *ngIf="isEmpty">No tasks yet.</p>
 <ul>
-    <li *ngFor="let task of tasks; trackBy: trackById">
-        <input
-            type="checkbox"
-            [checked]="task.done"
-            (change)="toggle(task)"
-        />
-        <span
-            [style.text-decoration]="task.done ? 'line-through' : 'none'"
-        >
-            {{ task.title }}
-        </span>
-        <button style="margin-left: 10px;" (click)="confirmDelete(task)">Delete</button>
-    </li>
+  <li *ngFor="let task of tasks; trackBy: trackById">
+    <input type="checkbox" [checked]="task.done" (change)="toggle(task)" />
+    <span [style.text-decoration]="task.done ? 'line-through' : 'none'">
+      {{ task.title }}
+    </span>
+    <button style="margin-left: 10px" (click)="confirmDelete(task)">Delete</button>
+  </li>
 </ul>
 
-<p *ngIf="pendingCount === 0 && tasks.length > 0">All tasks completed 🎉</p>
+<p *ngIf="allCompleted">All tasks completed 🎉</p>
 
-<button (click)="taskService.clearCompleted()" [disabled]="tasks.length === 0">
-    Clear Completed Tasks
-</button>
+<button (click)="taskService.clearCompleted()" [disabled]="isEmpty">Clear Completed Tasks</button>

@@ -3,6 +3,7 @@ import { Component, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { viewChild, ElementRef, AfterViewInit } from '@angular/core';
 import { Task, TaskService } from '../../services/task.service';
+import { isValidTaskTitle } from '../../utils/task.utils';
 
 @Component({
   selector: 'app-tasks',
@@ -11,8 +12,7 @@ import { Task, TaskService } from '../../services/task.service';
   templateUrl: './tasks.html',
   styleUrl: './tasks.scss',
 })
-export class Tasks implements AfterViewInit  {
-
+export class Tasks implements AfterViewInit {
   @ViewChild('taskInput') taskInput!: ElementRef<HTMLInputElement>;
 
   ngAfterViewInit() {
@@ -33,14 +33,17 @@ export class Tasks implements AfterViewInit  {
 
   addTask() {
     const title = this.newTaskTitle.trim();
-    if (!title) {
+    if (!isValidTaskTitle(title)) {
       return;
     }
 
     this.taskService.addTask(title);
     this.newTaskTitle = '';
   }
-  
+
+  get isValidTitle(): boolean {
+    return isValidTaskTitle(this.newTaskTitle);
+  }
 
   confirmDelete(task: Task) {
     const ok = confirm('Delete this task?');
@@ -49,15 +52,23 @@ export class Tasks implements AfterViewInit  {
     }
   }
 
-  get pendingCount() {
+  get totalCount(): number {
+    return this.taskService.totalCount;
+  }
+
+  get pendingCount(): number {
     return this.taskService.pendingCount;
   }
-  
+
+  get allCompleted(): boolean {
+    return this.pendingCount === 0 && this.totalCount > 0;
+  }
+
+  get isEmpty(): boolean {
+    return this.totalCount === 0;
+  }
 
   trackById(_index: number, task: Task) {
     return task.id;
   }
-
-  
-
 }
