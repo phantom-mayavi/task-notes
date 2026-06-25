@@ -21,33 +21,43 @@ export class TaskService {
   }
 
   toggleTask(task: Task): void {
-    task.done = !task.done;
+    if (!task) {
+      throw new Error('Cannot toggle: task is required');
+    }
+    const found = this.tasks.find(t => t.id === task.id);
+    if (!found) {
+      throw new Error(`Cannot toggle: task with id ${task.id} not found`);
+    }
+    found.done = !found.done;
   }
 
   addTask(title: string): void {
-    if (!title) {
-      return;
+    if (!title || !title.trim()) {
+      throw new Error('Cannot add task: title must be a non-empty string');
     }
 
     this.tasks.push({
       id: Date.now(),
-      title,
+      title: title.trim(),
       done: false
     });
-
   }
 
   deleteTask(taskId: number): void {
-    this.tasks = this.tasks.filter(task => task.id !== taskId);
-
+    const index = this.tasks.findIndex(task => task.id === taskId);
+    if (index === -1) {
+      throw new Error(`Cannot delete: task with id ${taskId} not found`);
+    }
+    this.tasks.splice(index, 1);
   }
 
   get pendingCount(): number {
     return this.tasks.filter(task => !task.done).length;
   }
 
-  clearCompleted(): void {
+  clearCompleted(): number {
+    const before = this.tasks.length;
     this.tasks = this.tasks.filter(task => !task.done);
+    return before - this.tasks.length;
   }
-  
 }
