@@ -8,7 +8,8 @@
         #taskInput
         [(ngModel)]="newTaskTitle" 
         (keyup.enter)="addTask()"
-        placeholder="Enter a new task" />
+        placeholder="Enter a new task"
+        maxlength="256" />
     <button 
         (click)="addTask()"
         [disabled]="!newTaskTitle.trim()"
