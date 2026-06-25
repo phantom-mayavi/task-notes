@@ -1,5 +1,7 @@
 <h2>Task Manager</h2>
 
+<p *ngIf="errorMessage" class="error-message" role="alert">{{ errorMessage }}</p>
+
 <p>Total Tasks: {{ tasks.length }}</p>
 <p>Pending Tasks: {{ pendingCount }}</p>
 
