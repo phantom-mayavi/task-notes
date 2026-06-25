@@ -24,17 +24,20 @@ export class TaskService {
     task.done = !task.done;
   }
 
+  private nextId = Date.now();
+
   addTask(title: string): void {
     if (!title) {
       return;
     }
 
+    const sanitized = title.slice(0, 256);
+
     this.tasks.push({
-      id: Date.now(),
-      title,
+      id: this.nextId++,
+      title: sanitized,
       done: false
     });
-
   }
 
   deleteTask(taskId: number): void {
